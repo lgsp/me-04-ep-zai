@@ -1,0 +1,1449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Maths Expertes - Equations Polynomiales</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Nunito:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.9/dist/contrib/auto-render.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/pyodide/v0.24.1/full/pyodide.js"></script>
+    <style>
+        :root {
+            --bg-primary: #0c0a12;
+            --bg-secondary: #14101e;
+            --bg-card: #1a1628;
+            --bg-elevated: #221c32;
+            --text-primary: #f0ecf8;
+            --text-secondary: #a89cc0;
+            --text-muted: #6b5f82;
+            --accent-primary: #8b5cf6;
+            --accent-secondary: #7c3aed;
+            --accent-glow: rgba(139, 92, 246, 0.35);
+            --accent-alt: #14b8a6;
+            --accent-alt-glow: rgba(20, 184, 166, 0.35);
+            --border-color: #352d4a;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --danger: #ef4444;
+        }
+
+        * { box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+
+        @media (prefers-reduced-motion: reduce) {
+            html { scroll-behavior: auto; }
+            *, *::before, *::after {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            line-height: 1.7;
+        }
+
+        h1, h2, h3, h4, h5, h6, .font-display {
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .bg-mesh {
+            background-image: 
+                radial-gradient(ellipse 60% 40% at 15% 0%, rgba(139, 92, 246, 0.12), transparent),
+                radial-gradient(ellipse 50% 30% at 85% 100%, rgba(20, 184, 166, 0.08), transparent),
+                radial-gradient(circle at 50% 50%, rgba(139, 92, 246, 0.03), transparent);
+        }
+
+        .card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 40px var(--accent-glow);
+        }
+
+        .nav-link {
+            position: relative;
+            color: var(--text-secondary);
+            transition: color 0.3s ease;
+            font-weight: 600;
+        }
+
+        .nav-link::after {
+            content: '';
+            position: absolute;
+            bottom: -4px;
+            left: 0;
+            width: 0;
+            height: 2px;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .nav-link:hover, .nav-link.active { color: var(--accent-primary); }
+        .nav-link:hover::after, .nav-link.active::after { width: 100%; }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--accent-primary), var(--accent-secondary));
+            color: #0c0a12;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            border: none;
+            cursor: pointer;
+            font-size: 0.95rem;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 40px var(--accent-glow);
+        }
+
+        .btn-primary:active { transform: translateY(0); }
+
+        .btn-secondary {
+            background: transparent;
+            border: 2px solid var(--accent-primary);
+            color: var(--accent-primary);
+            padding: 12px 24px;
+            border-radius: 12px;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .btn-secondary:hover {
+            background: var(--accent-primary);
+            color: var(--bg-primary);
+        }
+
+        .code-editor {
+            background: #08060e;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            line-height: 1.7;
+            color: #d8d0e8;
+            resize: vertical;
+            min-height: 150px;
+        }
+
+        .code-editor:focus {
+            outline: none;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 0 4px var(--accent-glow);
+        }
+
+        .output-area {
+            background: #08060e;
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            color: #a78bfa;
+            min-height: 100px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .math-block {
+            background: var(--bg-elevated);
+            border-left: 4px solid var(--accent-primary);
+            padding: 20px 24px;
+            margin: 16px 0;
+            border-radius: 0 12px 12px 0;
+            overflow-x: auto;
+        }
+
+        .tab-btn {
+            padding: 14px 18px;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background: none;
+            border-top: none;
+            border-left: none;
+            border-right: none;
+        }
+
+        .tab-btn:hover { color: var(--text-primary); }
+
+        .tab-btn.active {
+            color: var(--accent-primary);
+            border-bottom-color: var(--accent-primary);
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .tab-content.active { display: block; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: all 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .qcm-option {
+            background: var(--bg-elevated);
+            border: 2px solid var(--border-color);
+            border-radius: 12px;
+            padding: 18px 22px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .qcm-option:hover {
+            border-color: var(--accent-primary);
+            background: rgba(139, 92, 246, 0.1);
+            transform: translateX(4px);
+        }
+
+        .qcm-option.selected {
+            border-color: var(--accent-primary);
+            background: rgba(139, 92, 246, 0.15);
+        }
+
+        .qcm-option.correct {
+            border-color: var(--success);
+            background: rgba(16, 185, 129, 0.2);
+        }
+
+        .qcm-option.incorrect {
+            border-color: var(--danger);
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .progress-bar {
+            height: 8px;
+            background: var(--bg-elevated);
+            border-radius: 4px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-alt));
+            transition: width 0.3s ease;
+        }
+
+        .timer-ring {
+            stroke: var(--accent-primary);
+            stroke-linecap: round;
+            transform: rotate(-90deg);
+            transform-origin: center;
+            transition: stroke-dashoffset 1s linear;
+        }
+
+        .timer-ring.warning { stroke: var(--warning); }
+        .timer-ring.danger { stroke: var(--danger); }
+
+        .info-box {
+            background: linear-gradient(135deg, rgba(139, 92, 246, 0.1), rgba(20, 184, 166, 0.06));
+            border: 1px solid var(--accent-primary);
+            border-radius: 16px;
+            padding: 24px;
+            margin: 20px 0;
+        }
+
+        .info-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--accent-primary);
+            margin-bottom: 14px;
+            font-size: 1.05rem;
+        }
+
+        .example-box {
+            background: var(--bg-elevated);
+            border-radius: 16px;
+            padding: 22px;
+            margin: 18px 0;
+            border: 2px solid var(--border-color);
+        }
+
+        .example-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: var(--accent-alt);
+            margin-bottom: 12px;
+            font-size: 1rem;
+        }
+
+        .tip-box {
+            background: linear-gradient(135deg, rgba(20, 184, 166, 0.12), rgba(139, 92, 246, 0.06));
+            border-left: 4px solid var(--accent-alt);
+            border-radius: 0 16px 16px 0;
+            padding: 20px 24px;
+            margin: 18px 0;
+        }
+
+        .syntax-highlight {
+            padding: 20px;
+            background: #08060e;
+            border-radius: 12px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 14px;
+            overflow-x: auto;
+        }
+
+        .floating-particles {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+
+        .particle {
+            position: absolute;
+            border-radius: 50%;
+            opacity: 0.12;
+            animation: floatUp 42s infinite;
+        }
+
+        @keyframes floatUp {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 0.12; }
+            90% { opacity: 0.12; }
+            100% { transform: translateY(-100vh) rotate(720deg); opacity: 0; }
+        }
+
+        .section-divider {
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--border-color), transparent);
+            margin: 70px 0;
+        }
+
+        .glow-text { text-shadow: 0 0 60px var(--accent-glow); }
+
+        .qr-contact-section {
+            background: linear-gradient(135deg, var(--bg-card), var(--bg-elevated));
+            border: 2px solid var(--accent-primary);
+            border-radius: 20px;
+            padding: 40px;
+            margin: 32px 0;
+        }
+
+        .qr-contact-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 40px;
+            margin-top: 32px;
+        }
+
+        @media (max-width: 768px) {
+            .qr-contact-grid {
+                grid-template-columns: 1fr;
+                gap: 32px;
+            }
+        }
+
+        .qr-contact-item {
+            text-align: center;
+            padding: 24px;
+            background: var(--bg-primary);
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+        }
+
+        .qr-contact-title {
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            margin-bottom: 8px;
+        }
+
+        .qr-contact-desc {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 20px;
+        }
+
+        .qr-contact-code {
+            width: 160px;
+            height: 160px;
+            margin: 0 auto 16px;
+            background: white;
+            border-radius: 12px;
+            padding: 8px;
+        }
+
+        @media (max-width: 768px) {
+            .code-editor { font-size: 12px; }
+            .syntax-highlight { font-size: 12px; padding: 14px; }
+            .math-block { padding: 14px 18px; font-size: 0.9em; }
+            .qr-contact-code { width: 140px; height: 140px; }
+        }
+    </style>
+</head>
+<body class="bg-mesh min-h-screen">
+    <div class="floating-particles" id="particles" aria-hidden="true"></div>
+
+    <!-- Navigation -->
+    <nav class="fixed top-0 left-0 right-0 z-50 bg-opacity-95 backdrop-blur-lg border-b border-violet-900/50" style="background: rgba(12, 10, 18, 0.94);">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-16">
+                <div class="flex items-center gap-3">
+                    <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-violet-500 to-teal-500 flex items-center justify-center">
+                        <svg class="w-7 h-7 text-gray-900" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"/>
+                        </svg>
+                    </div>
+                    <div>
+                        <span class="font-display font-bold text-lg">Maths Expertes</span>
+                        <span class="hidden sm:inline text-xs text-slate-400 ml-2">Equations Polynomiales</span>
+                    </div>
+                </div>
+                <div class="hidden md:flex items-center gap-8">
+                    <a href="#cours" class="nav-link">Cours</a>
+                    <a href="#exercices" class="nav-link">Exercices</a>
+                    <a href="#algorithmes" class="nav-link">Algorithmes</a>
+                    <a href="#qcm" class="nav-link">QCM</a>
+                    <a href="#contact" class="nav-link">Contact</a>
+                </div>
+                <button id="mobile-menu-btn" class="md:hidden p-2 rounded-lg hover:bg-slate-800" aria-label="Menu mobile">
+                    <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+                    </svg>
+                </button>
+            </div>
+        </div>
+        <div id="mobile-menu" class="hidden md:hidden border-t border-violet-900/50">
+            <div class="px-4 py-4 space-y-3">
+                <a href="#cours" class="block nav-link py-2">Cours</a>
+                <a href="#exercices" class="block nav-link py-2">Exercices</a>
+                <a href="#algorithmes" class="block nav-link py-2">Algorithmes</a>
+                <a href="#qcm" class="block nav-link py-2">QCM</a>
+                <a href="#contact" class="block nav-link py-2">Contact</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <header class="pt-32 pb-24 px-4 relative z-10">
+        <div class="max-w-5xl mx-auto text-center">
+            <div class="inline-block mb-6 px-5 py-2 rounded-full border border-violet-400/30 bg-violet-500/10">
+                <span class="font-display text-violet-300 text-sm font-semibold">Mathematiques Expertes - Terminale</span>
+            </div>
+            <h1 class="font-display text-4xl sm:text-5xl lg:text-6xl font-bold mb-6 leading-tight glow-text">
+                Equations polynomiales
+            </h1>
+            <p class="text-lg sm:text-xl text-slate-400 mb-6 max-w-3xl mx-auto">
+                Racines n-iemes, equations du second degre et factorisation.
+            </p>
+            <a href="https://eduscol.education.gouv.fr/sites/default/files/document/spe264annexe1158825pdf-84165.pdf" 
+               target="_blank" 
+               rel="noopener noreferrer"
+               class="inline-flex items-center gap-2 text-violet-400 hover:text-violet-300 transition-colors font-display font-semibold">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"/>
+                </svg>
+                Programme officiel (page 7)
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Contenus et Capacites -->
+        <section id="cours" class="py-16 px-4">
+            <div class="max-w-6xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-10 text-center">Contenus et Capacites attendues</h2>
+                    
+                    <div class="grid md:grid-cols-2 gap-6 mb-14">
+                        <div class="card p-7">
+                            <h3 class="font-display text-xl font-bold mb-5 text-violet-400 flex items-center gap-3">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253"/>
+                                </svg>
+                                Contenus
+                            </h3>
+                            <ul class="space-y-3 text-slate-300">
+                                <li class="flex items-start gap-3"><span class="text-violet-400 font-bold mt-1">></span><span>Racines n-iemes d'un nombre complexe non nul</span></li>
+                                <li class="flex items-start gap-3"><span class="text-violet-400 font-bold mt-1">></span><span>Equations du second degre dans C</span></li>
+                                <li class="flex items-start gap-3"><span class="text-violet-400 font-bold mt-1">></span><span>Racines d'un polynome</span></li>
+                                <li class="flex items-start gap-3"><span class="text-violet-400 font-bold mt-1">></span><span>Factorisation de polynomes</span></li>
+                            </ul>
+                        </div>
+
+                        <div class="card p-7">
+                            <h3 class="font-display text-xl font-bold mb-5 text-teal-400 flex items-center gap-3">
+                                <svg class="w-7 h-7" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/>
+                                </svg>
+                                Capacites attendues
+                            </h3>
+                            <ul class="space-y-3 text-slate-300">
+                                <li class="flex items-start gap-3"><span class="text-teal-400 font-bold mt-1">></span><span>Determiner les racines n-iemes d'un complexe</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-400 font-bold mt-1">></span><span>Resoudre une equation du second degre dans C</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-400 font-bold mt-1">></span><span>Factoriser un polynome connaissant ses racines</span></li>
+                                <li class="flex items-start gap-3"><span class="text-teal-400 font-bold mt-1">></span><span>Utiliser les relations coefficients-racines</span></li>
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Rappels de cours -->
+                <div class="reveal">
+                    <h2 class="font-display text-3xl font-bold mb-10 text-center">Cours</h2>
+                    
+                    <div class="flex flex-wrap justify-center gap-2 mb-10 border-b-2 border-slate-700">
+                        <button class="tab-btn active" data-tab="racines">Racines n-iemes</button>
+                        <button class="tab-btn" data-tab="seconddeg">Second degre</button>
+                        <button class="tab-btn" data-tab="factorisation">Factorisation</button>
+                        <button class="tab-btn" data-tab="relations">Coefficients-racines</button>
+                    </div>
+
+                    <!-- Tab: Racines n-iemes -->
+                    <div id="tab-racines" class="tab-content active">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-bold mb-6 text-violet-400">Racines n-iemes d'un nombre complexe</h3>
+                            
+                            <div class="info-box">
+                                <div class="info-title">Definition</div>
+                                <p>Soit $a \in \mathbb{C}^*$ et $n \in \mathbb{N}^*$. On appelle <strong>racine n-ieme</strong> de $a$ tout nombre complexe $z$ tel que $z^n = a$.</p>
+                            </div>
+
+                            <div class="info-box">
+                                <div class="info-title">Theoreme</div>
+                                <p>Tout nombre complexe non nul admet exactement <strong>$n$ racines n-iemes</strong>.</p>
+                                <p class="mt-3">Si $a = re^{i\theta}$ (forme exponentielle), les racines n-iemes de $a$ sont :</p>
+                                <div class="math-block">
+                                    $$z_k = \sqrt[n]{r} \cdot e^{i\frac{\theta + 2k\pi}{n}}, \quad k \in \{0, 1, ..., n-1\}$$                                 </div>
+                            </div>
+
+                            <div class="info-box">
+                                <div class="info-title">Cas particulier : racines n-iemes de l'unite</div>
+                                <p>Les racines n-iemes de 1 sont les nombres :</p>
+                                <div class="math-block">
+                                    $$\omega_k = e^{i\frac{2k\pi}{n}} = \cos\frac{2k\pi}{n} + i\sin\frac{2k\pi}{n}, \quad k \in \{0, 1, ..., n-1\}$$                                 </div>
+                                <p class="mt-2">Ces $n$ nombres sont les sommets d'un polygone regulier a $n$ cotes inscrit dans le cercle unite.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple : Racines cubiques de 8</div>
+                                <p>$8 = 8e^{i \cdot 0}$, donc $r = 8$ et $\theta = 0$.</p>
+                                <p class="mt-2">$\sqrt[3]{8} = 2$, donc les racines cubiques sont :</p>
+                                <ul class="mt-2 space-y-1">
+                                    <li>$z_0 = 2e^{i \cdot 0} = 2$</li>
+                                    <li>$z_1 = 2e^{i\frac{2\pi}{3}} = 2\left(-\frac{1}{2} + i\frac{\sqrt{3}}{2}\right) = -1 + i\sqrt{3}$</li>
+                                    <li>$z_2 = 2e^{i\frac{4\pi}{3}} = 2\left(-\frac{1}{2} - i\frac{\sqrt{3}}{2}\right) = -1 - i\sqrt{3}$</li>
+                                </ul>
+                            </div>
+
+                            <div class="tip-box">
+                                <div class="info-title" style="color: #14b8a6;">Proprietes des racines n-iemes de l'unite</div>
+                                <ul class="space-y-2 mt-2">
+                                    <li>$\omega_0 = 1$</li>
+                                    <li>$\omega_k^{n} = 1$ pour tout $k$</li>
+                                    <li>$\omega_k = \omega_1^k$</li>
+                                    <li>$\omega_{n-k} = \overline{\omega_k}$ (conjuguees)</li>
+                                    <li>$1 + \omega_1 + ... + \omega_{n-1} = 0$</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Second degre -->
+                    <div id="tab-seconddeg" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-bold mb-6 text-violet-400">Equations du second degre dans C</h3>
+                            
+                            <div class="info-box">
+                                <div class="info-title">Equation generale</div>
+                                <p>On resout $az^2 + bz + c = 0$ avec $a, b, c \in \mathbb{C}$ et $a \neq 0$.</p>
+                                <p class="mt-3">On definit le <strong>discriminant</strong> : $\Delta = b^2 - 4ac$.</p>
+                            </div>
+
+                            <div class="info-box">
+                                <div class="info-title">Resolution</div>
+                                <p>Si $\delta$ est une racine carree de $\Delta$ (c'est-a-dire $\delta^2 = \Delta$), alors :</p>
+                                <div class="math-block">
+                                    $$z = \frac{-b + \delta}{2a} \quad \text{ou} \quad z = \frac{-b - \delta}{2a}$$                                 </div>
+                                <p class="mt-3">Comme tout complexe admet deux racines carrees, l'equation a toujours <strong>deux solutions</strong> (eventuellement confondues si $\Delta = 0$).</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple : $z^2 + z + 1 = 0$</div>
+                                <p>$\Delta = 1 - 4 = -3$</p>
+                                <p class="mt-2">Une racine carree de $-3$ est $\delta = i\sqrt{3}$.</p>
+                                <p class="mt-2">Les solutions sont :</p>
+                                <div class="math-block">
+                                    $$z = \frac{-1 \pm i\sqrt{3}}{2}$$                                 </div>
+                                <p class="mt-2">Ce sont les racines cubiques de l'unite (autres que 1).</p>
+                            </div>
+
+                            <div class="tip-box">
+                                <div class="info-title" style="color: #14b8a6;">Cas particulier : coefficients reels</div>
+                                <p>Si $a, b, c \in \mathbb{R}$ :</p>
+                                <ul class="mt-2 space-y-1">
+                                    <li>Si $\Delta > 0$ : deux solutions reelles</li>
+                                    <li>Si $\Delta = 0$ : une solution reelle double</li>
+                                    <li>Si $\Delta < 0$ : deux solutions complexes conjuguees</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Factorisation -->
+                    <div id="tab-factorisation" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-bold mb-6 text-violet-400">Factorisation de polynomes</h3>
+                            
+                            <div class="info-box">
+                                <div class="info-title">Theoreme fondamental de l'algebre (D'Alembert)</div>
+                                <p>Tout polynome non constant de $\mathbb{C}[X]$ admet au moins une racine dans $\mathbb{C}$.</p>
+                            </div>
+
+                            <div class="info-box">
+                                <div class="info-title">Consequence</div>
+                                <p>Tout polynome $P$ de degre $n \geq 1$ se factorise de maniere unique sous la forme :</p>
+                                <div class="math-block">
+                                    $$P(z) = a_n(z - z_1)(z - z_2)...(z - z_n)$$                                 </div>
+                                <p class="mt-2">ou $a_n$ est le coefficient dominant et $z_1, ..., z_n$ sont les racines de $P$ (eventuellement confondues).</p>
+                            </div>
+
+                            <div class="info-box">
+                                <div class="info-title">Polynome scinde</div>
+                                <p>Un polynome est <strong>scinde</strong> sur $\mathbb{C}$ s'il peut s'ecrire comme produit de facteurs de degre 1.</p>
+                                <p class="mt-2">D'apres D'Alembert, <strong>tout polynome est scinde sur C</strong>.</p>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple : Factoriser $P(z) = z^3 - 1$</div>
+                                <p>$z^3 - 1 = 0$ equivaut a $z^3 = 1$, donc les racines sont les racines cubiques de l'unite.</p>
+                                <p class="mt-2">Racines : $z_0 = 1$, $z_1 = e^{i2\pi/3}$, $z_2 = e^{i4\pi/3}$</p>
+                                <div class="math-block">
+                                    $$z^3 - 1 = (z-1)\left(z - e^{i\frac{2\pi}{3}}\right)\left(z - e^{i\frac{4\pi}{3}}\right)$$                                 </div>
+                                <p class="mt-2">Ou, en notant $j = e^{i2\pi/3}$ :</p>
+                                <div class="math-block">
+                                    $$z^3 - 1 = (z-1)(z-j)(z-j^2)$$                                 </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Tab: Relations coefficients-racines -->
+                    <div id="tab-relations" class="tab-content">
+                        <div class="card p-6 sm:p-8">
+                            <h3 class="font-display text-2xl font-bold mb-6 text-violet-400">Relations coefficients-racines</h3>
+                            
+                            <div class="info-box">
+                                <div class="info-title">Polynôme de degré $n$</div>
+                                <p>Considérons un polynôme de degré $n$.</p>
+                                <p class="mt-2">$P(z) = a_nz^n + a_{n-1}z^{n-1} + ... + a_1z + a_0$ a pour racines $\omega_1, ..., \omega_n$, alors :</p>
+                            </div>
+
+                            <div class="info-box">
+                                <div class="info-title">Relations pour un polynôme</div>
+                                <div class="math-block">
+                                    $$\sigma_1 = \sum_{k = 1}^n\omega_k = -\dfrac{a_{n-1}}{a_n}$$                                     
+                                    $$\sigma_2 = \sum_{i < j} \omega_i\omega_j = \dfrac{a_{n-2}}{a_n}$$                                     
+                                    $$\sigma_3 = \sum_{i < j < k} \omega_i\omega_j\omega_k = -\dfrac{a_{n-3}}{a_n}$$                                     
+                                    $$\sigma_p = \sum_{i_1 < \dots < i_p}\prod_{k = 1}^p\omega_{i_k} = (-1)^p\dfrac{a_{n-p}}{a_n}$$                                     
+                                    $$...$$                                     
+                                    $$\sigma_n = \prod_{k = 1}^n\omega_k = (-1)^n\dfrac{a_0}{a^n}$$                                 
+                                </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Exemple : Polynôme de degré 2</div>
+                                <p>Si $P(z) = az^2 + bz + c$ a pour racines $z_1$ et $z_2$ :</p>
+                                <div class="math-block">
+                                    $$z_1 + z_2 = -\dfrac{b}{a} \quad \text{et} \quad z_1z_2 = \dfrac{c}{a}$$                                 </div>
+                            </div>
+
+                            <div class="example-box">
+                                <div class="example-title">Polynôme de degré 3</div>
+                                <p>Si $P(z) = az^3 + bz^2 + cz + d$ a pour racines $z_1, z_2, z_3$ :</p>
+                                <div class="math-block">
+                                    $$z_1 + z_2 + z_3 = -\dfrac{b}{a}$$                                     
+                                    $$z_1z_2 + z_1z_3 + z_2z_3 = \dfrac{c}{a}$$                                     
+                                    $$z_1z_2z_3 = -\dfrac{d}{a}$$                                 
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Exercices -->
+        <section id="exercices" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-10 text-center">Exercices interactifs</h2>
+
+                    <div class="mb-4 flex items-center gap-3">
+                        <span class="text-sm text-slate-400">Statut Python :</span>
+                        <span id="py-status" class="px-3 py-1 rounded-full text-sm bg-yellow-900/50 text-yellow-300">Chargement...</span>
+                    </div>
+
+                    <!-- Exercice 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-bold mb-4 text-violet-400">Exercice 1 : Racines n-iemes</h3>
+                        <p class="text-slate-400 mb-4">Calculer les racines n-iemes d'un nombre complexe.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code1" class="code-editor w-full p-4" rows="30">import math
+
+def racines_niemes(r, theta, n):
+    """
+    Calcule les n racines n-iemes de z = r * e^(i*theta)
+    Retourne une liste de tuples (Re, Im)
+    """
+    racines = []
+    r_n = r ** (1/n)
+    
+    for k in range(n):
+        angle = (theta + 2 * math.pi * k) / n
+        re = r_n * math.cos(angle)
+        im = r_n * math.sin(angle)
+        racines.append((re, im, angle))
+    
+    return racines
+
+def afficher_racines(racines):
+    print(f"\n{'k':<3} | {'Partie reelle':<15} | {'Partie imaginaire':<15} | Angle (rad)")
+    print("-" * 60)
+    for k, (re, im, angle) in enumerate(racines):
+        print(f"{k:<3} | {re:<15.6f} | {im:<15.6f} | {angle:.4f}")
+
+print("=" * 60)
+print("RACINES N-IEMES D'UN NOMBRE COMPLEXE")
+print("=" * 60)
+
+# Exemple 1 : Racines cubiques de 8
+print("\n--- Racines cubiques de 8 ---")
+print("z = 8 = 8 * e^(i*0)")
+racines = racines_niemes(8, 0, 3)
+afficher_racines(racines)
+
+# Exemple 2 : Racines 4-iemes de 16i
+print("\n--- Racines 4-iemes de 16i ---")
+print("z = 16i = 16 * e^(i*pi/2)")
+racines = racines_niemes(16, math.pi/2, 4)
+afficher_racines(racines)
+
+# Exemple 3 : Racines 6-iemes de 1
+print("\n--- Racines 6-iemes de 1 (racines de l'unite) ---")
+racines = racines_niemes(1, 0, 6)
+afficher_racines(racines)
+print("\nCes 6 points forment un hexagone regulier.")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code1', 'output1')" class="btn-primary">Executer</button>
+                            <button onclick="resetCode('code1')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2">Sortie :</label>
+                            <div id="output1" class="output-area p-4">Cliquez sur "Executer"...</div>
+                        </div>
+                    </div>
+
+                    <!-- Exercice 2 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-bold mb-4 text-violet-400">Exercice 2 : Equations du second degre</h3>
+                        <p class="text-slate-400 mb-4">Resoudre des equations du second degre dans C.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code2" class="code-editor w-full p-4" rows="28">import math
+
+def resoudre_second_degre(a, b, c):
+    """Resout az^2 + bz + c = 0 dans C"""
+    print(f"\nEquation : {a}z^2 + {b}z + {c} = 0")
+    
+    delta = b**2 - 4*a*c
+    print(f"Delta = {delta}")
+    
+    if delta == 0:
+        z = -b / (2*a)
+        print(f"Delta = 0 : une racine double")
+        print(f"z = {z}")
+        return [complex(z, 0)]
+    
+    # Trouver une racine carree de delta
+    if delta > 0:
+        sqrt_delta = math.sqrt(delta)
+        z1 = (-b + sqrt_delta) / (2*a)
+        z2 = (-b - sqrt_delta) / (2*a)
+        print(f"Delta > 0 : deux racines reelles")
+    else:
+        # delta < 0 : delta = |delta| * i^2
+        sqrt_delta = math.sqrt(-delta)
+        z1 = complex(-b/(2*a), sqrt_delta/(2*a))
+        z2 = complex(-b/(2*a), -sqrt_delta/(2*a))
+        print(f"Delta < 0 : deux racines complexes conjuguees")
+    
+    print(f"z1 = {z1}")
+    print(f"z2 = {z2}")
+    return [z1, z2]
+
+print("=" * 60)
+print("EQUATIONS DU SECOND DEGRE DANS C")
+print("=" * 60)
+
+# Exemples
+resoudre_second_degre(1, 1, 1)
+resoudre_second_degre(1, 2, 5)
+resoudre_second_degre(1, -4, 4)
+resoudre_second_degre(2, 3, -2)</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code2', 'output2')" class="btn-primary">Executer</button>
+                            <button onclick="resetCode('code2')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2">Sortie :</label>
+                            <div id="output2" class="output-area p-4">Cliquez sur "Executer"...</div>
+                        </div>
+                    </div>
+
+                    <!-- Exercice 3 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-bold mb-4 text-violet-400">Exercice 3 : Relations coefficients-racines</h3>
+                        <p class="text-slate-400 mb-4">Verifier les relations coefficients-racines.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code3" class="code-editor w-full p-4" rows="24">print("=" * 60)
+print("RELATIONS COEFFICIENTS-RACINES")
+print("=" * 60)
+
+# Polynome z^2 + bz + c avec racines z1 et z2
+# z1 + z2 = -b
+# z1 * z2 = c
+
+# Exemple : P(z) = z^2 - 5z + 6 = (z-2)(z-3)
+print("\n--- Degre 2 ---")
+print("P(z) = z^2 - 5z + 6 = (z-2)(z-3)")
+z1, z2 = 2, 3
+b, c = -5, 6
+
+print(f"z1 = {z1}, z2 = {z2}")
+print(f"Somme z1 + z2 = {z1 + z2} (doit egaler {-b})")
+print(f"Produit z1 * z2 = {z1 * z2} (doit egaler {c})")
+
+# Polynome z^3 + az^2 + bz + c avec racines z1, z2, z3
+print("\n--- Degre 3 ---")
+print("P(z) = z^3 - 6z^2 + 11z - 6 = (z-1)(z-2)(z-3)")
+z1, z2, z3 = 1, 2, 3
+a, b, c = -6, 11, -6
+
+print(f"z1 = {z1}, z2 = {z2}, z3 = {z3}")
+sigma1 = z1 + z2 + z3
+sigma2 = z1*z2 + z1*z3 + z2*z3
+sigma3 = z1 * z2 * z3
+
+print(f"\nSomme z1 + z2 + z3 = {sigma1} (doit egaler {-a})")
+print(f"Somme produits 2 a 2 = {sigma2} (doit egaler {b})")
+print(f"Produit z1*z2*z3 = {sigma3} (doit egaler {-c})")
+
+print("\n--- Verification ---")
+print(f"Erreurs :")
+print(f"  Somme : {abs(sigma1 - (-a)):.6f}")
+print(f"  Somme produits : {abs(sigma2 - b):.6f}")
+print(f"  Produit : {abs(sigma3 - (-c)):.6f}")</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code3', 'output3')" class="btn-primary">Executer</button>
+                            <button onclick="resetCode('code3')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2">Sortie :</label>
+                            <div id="output3" class="output-area p-4">Cliquez sur "Executer"...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Algorithmes -->
+        <section id="algorithmes" class="py-16 px-4">
+            <div class="max-w-5xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">Algorithmes</h2>
+                    <p class="text-center text-slate-400 mb-10">Programmes a telecharger</p>
+
+                    <!-- Algorithme 1 -->
+                    <div class="card mb-8 p-6">
+                        <h3 class="font-display text-xl font-bold mb-4 text-violet-400">1. Calculateur de racines n-iemes</h3>
+                        <p class="text-slate-400 mb-4">Calculer et afficher les racines n-iemes.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code4" class="code-editor w-full p-4" rows="32">import math
+
+def racines_niemes_complexe(z_real, z_imag, n):
+    """Calcule les n racines n-iemes de z = z_real + i*z_imag"""
+    r = math.sqrt(z_real**2 + z_imag**2)
+    theta = math.atan2(z_imag, z_real)
+    
+    r_n = r ** (1/n)
+    
+    racines = []
+    for k in range(n):
+        angle = (theta + 2*math.pi*k) / n
+        re = r_n * math.cos(angle)
+        im = r_n * math.sin(angle)
+        racines.append((re, im))
+    
+    return racines
+
+def verifier_racines(racines, z_real, z_imag, n):
+    print("\nVerification : elever chaque racine a la puissance n")
+    for k, (re, im) in enumerate(racines):
+        # Calculer z^k^n
+        module = math.sqrt(re**2 + im**2)
+        angle = math.atan2(im, re)
+        
+        module_n = module ** n
+        angle_n = angle * n
+        
+        resultat_re = module_n * math.cos(angle_n)
+        resultat_im = module_n * math.sin(angle_n)
+        
+        erreur = abs(resultat_re - z_real) + abs(resultat_im - z_imag)
+        print(f"  z_{k}^{n} = ({resultat_re:.4f}, {resultat_im:.4f}) | Erreur : {erreur:.2e}")
+
+print("=" * 60)
+print("CALCULATEUR DE RACINES N-IEMES")
+print("=" * 60)
+
+z_real, z_imag = -1, 0  # z = -1
+n = 4
+
+print(f"\nz = {z_real} + {z_imag}i")
+print(f"Recherche des {n} racines {n}-iemes")
+
+racines = racines_niemes_complexe(z_real, z_imag, n)
+
+print(f"\nRacines trouvees :")
+for k, (re, im) in enumerate(racines):
+    if im >= 0:
+        print(f"  z_{k} = {re:.4f} + {im:.4f}i")
+    else:
+        print(f"  z_{k} = {re:.4f} - {-im:.4f}i")
+
+verifier_racines(racines, z_real, z_imag, n)</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code4', 'output4')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code4', 'racines_niemes.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code4')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2">Sortie :</label>
+                            <div id="output4" class="output-area p-4">Cliquez sur "Executer"...</div>
+                        </div>
+                    </div>
+
+                    <!-- Algorithme 2 -->
+                    <div class="card p-6">
+                        <h3 class="font-display text-xl font-bold mb-4 text-violet-400">2. Factorisation de polynomes</h3>
+                        <p class="text-slate-400 mb-4">Factoriser un polynome connaissant ses racines.</p>
+                        
+                        <div class="mb-4">
+                            <textarea id="code5" class="code-editor w-full p-4" rows="20">print("=" * 60)
+print("FACTORIZATION DE POLYNOMES")
+print("=" * 60)
+
+def factoriser_polynome(racines, coef_dominant=1):
+    """Affiche la factorisation d'un polynome connaissant ses racines"""
+    n = len(racines)
+    print(f"Polynome de degre {n} avec coefficient dominant {coef_dominant}")
+    print(f"Racines : {racines}")
+    
+    print(f"\nFactorisation :")
+    print(f"P(z) = {coef_dominant}", end="")
+    for z in racines:
+        if isinstance(z, complex):
+            if z.imag >= 0:
+                print(f"(z - ({z.real:.4f} + {z.imag:.4f}i)", end="")
+            else:
+                print(f"(z - ({z.real:.4f} - {-z.imag:.4f}i)", end="")
+        else:
+            print(f"(z - {z})", end="")
+    print(")")
+
+# Exemple 1
+print("\n--- Exemple 1 ---")
+factoriser_polynome([1, 2, 3])
+
+# Exemple 2 : z^3 - 1
+print("\n--- Exemple 2 : z^3 - 1 ---")
+import cmath
+j = cmath.exp(2j * cmath.pi / 3)
+factoriser_polynome([1, j, j**2])
+
+# Exemple 3
+print("\n--- Exemple 3 : z^2 + 1 ---")
+factoriser_polynome([1j, -1j])</textarea>
+                        </div>
+                        
+                        <div class="flex flex-wrap gap-3 mb-4">
+                            <button onclick="runCode('code5', 'output5')" class="btn-primary">Executer</button>
+                            <button onclick="downloadCode('code5', 'factorisation.py')" class="btn-secondary">Telecharger</button>
+                            <button onclick="resetCode('code5')" class="btn-secondary">Reinitialiser</button>
+                        </div>
+                        
+                        <div>
+                            <label class="block text-sm text-slate-400 mb-2">Sortie :</label>
+                            <div id="output5" class="output-area p-4">Cliquez sur "Executer"...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- QCM -->
+        <section id="qcm" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-4 text-center">QCM</h2>
+                    <p class="text-center text-slate-400 mb-10">Testez vos connaissances</p>
+
+                    <div class="card p-6 sm:p-8">
+                        <div class="flex flex-wrap items-center justify-between gap-4 mb-6">
+                            <div class="flex items-center gap-4">
+                                <span class="text-slate-400">Question</span>
+                                <span id="qcm-progress" class="font-display text-2xl font-bold text-violet-400">1/10</span>
+                            </div>
+                            <div class="flex items-center gap-3">
+                                <svg class="w-12 h-12" viewBox="0 0 100 100">
+                                    <circle cx="50" cy="50" r="45" fill="none" stroke="#221c32" stroke-width="8"/>
+                                    <circle id="timer-circle" class="timer-ring" cx="50" cy="50" r="45" fill="none" stroke-width="8" 
+                                            stroke-dasharray="283" stroke-dashoffset="0"/>
+                                </svg>
+                                <span id="timer-text" class="font-display text-2xl font-bold">45</span>
+                            </div>
+                        </div>
+
+                        <div class="progress-bar mb-8">
+                            <div id="qcm-bar" class="progress-fill" style="width: 10%"></div>
+                        </div>
+
+                        <div id="qcm-question" class="mb-6">
+                            <p class="text-xl font-semibold mb-6">Chargement...</p>
+                        </div>
+
+                        <div id="qcm-options" class="space-y-3 mb-6"></div>
+
+                        <div id="qcm-feedback" class="hidden mb-6 p-4 rounded-lg"></div>
+
+                        <div id="qcm-controls" class="flex flex-wrap gap-4">
+                            <button id="qcm-validate" onclick="validateAnswer()" class="btn-primary" disabled>Valider</button>
+                            <button id="qcm-next" onclick="nextQuestion()" class="btn-secondary hidden">Suivant</button>
+                        </div>
+
+                        <div id="qcm-results" class="hidden text-center">
+                            <h3 class="font-display text-3xl font-bold mb-4">Resultats</h3>
+                            <p id="qcm-score" class="text-2xl mb-4"></p>
+                            <button onclick="restartQCM()" class="btn-primary">Recommencer</button>
+                        </div>
+
+                        <div id="qcm-start" class="text-center">
+                            <p class="text-slate-400 mb-4">10 questions - 45 secondes par question</p>
+                            <button onclick="startQCM()" class="btn-primary">Commencer le QCM</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <div class="section-divider"></div>
+
+        <!-- Contact -->
+        <section id="contact" class="py-16 px-4">
+            <div class="max-w-4xl mx-auto">
+                <div class="reveal">
+                    <h2 class="font-display text-3xl sm:text-4xl font-bold mb-8 text-center">Contact</h2>
+
+                    <div class="grid md:grid-cols-2 gap-8">
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">📋 Formulaire de retour</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://docs.google.com/forms/d/e/1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA/viewform" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=1e5c3a&bgcolor=ffffff&data=https%3A%2F%2Fdocs.google.com%2Fforms%2Fd%2Fe%2F1FAIpQLSfiOvJG1wicFQY8EQufqy5YxGgTPSFPxdyb-OAtk95SUGxWFA%2Fviewform" alt="QR Formulaire">
+                                    <span class="contact-card-link">Google Forms ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Avis, erreur signalée ou question</p>
+                        </div>
+
+                        <div class="card p-6 text-center">
+                            <h3 class="font-display text-xl font-semibold mb-4 text-cyan-400">👨‍👩‍👧 Parents — 15 min</h3>
+                            <div class="p-4 rounded-lg inline-block mb-4">
+                                <a class="contact-card" href="https://calendly.com/didaskalosmanthanon/point-parents-presentation-de-l-outil-15-min" target="_blank" rel="noopener">
+                                    <img src="https://api.qrserver.com/v1/create-qr-code/?size=120x120&color=9e3019&bgcolor=ffffff&data=https%3A%2F%2Fcalendly.com%2Fdidaskalosmanthanon%2Fpoint-parents-presentation-de-l-outil-15-min" alt="QR Parents">
+                                    <span class="contact-card-link">Calendly ↗</span>
+                                </a>
+                            </div>
+                            <p class="text-gray-400">Présentation de l'outil & suivi</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="py-8 px-4 border-t border-violet-900/30">
+        <div class="max-w-6xl mx-auto text-center">
+            <p class="text-slate-500 text-sm">Mathematiques Expertes - Equations Polynomiales</p>
+            <p class="text-slate-600 text-xs mt-2">Conforme au programme officiel 2024</p>
+        </div>
+    </footer>
+
+    <script>
+        // ===== INITIALIZATION =====
+        let pyodide = null;
+        let currentQuestion = 0;
+        let score = 0;
+        let timer = null;
+        let timeLeft = 45;
+        let selectedAnswer = null;
+        let answered = false;
+        const defaultCodes = {};
+
+        // QCM Questions
+        const qcmQuestions = [
+            {
+                question: "Combien de racines cubiques possede un complexe non nul ?",
+                options: ["1", "2", "3", "Infini"],
+                correct: 2,
+                explanation: "Un complexe non nul possede exactement n racines n-iemes."
+            },
+            {
+                question: "Les racines cubiques de l'unite forment un :",
+                options: ["Carre", "Triangle equilateral", "Pentagone", "Hexagone"],
+                correct: 1,
+                explanation: "Les 3 racines cubiques de 1 forment un triangle equilateral."
+            },
+            {
+                question: "L'equation z^2 + 1 = 0 admet :",
+                options: ["Aucune solution", "Une solution", "Deux solutions", "Quatre solutions"],
+                correct: 2,
+                explanation: "z^2 = -1, donc z = i ou z = -i."
+            },
+            {
+                question: "D'apres D'Alembert, tout polynome non constant admet :",
+                options: ["Aucune racine", "Au moins une racine dans C", "Exactement une racine", "Au moins deux racines"],
+                correct: 1,
+                explanation: "C'est le theoreme fondamental de l'algebre."
+            },
+            {
+                question: "Si z^3 = 1 et z different de 1, alors z est une racine cubique de l'unite notee :",
+                options: ["i", "-1", "j", "e^i"],
+                correct: 2,
+                explanation: "j = e^(2ipi/3) est une racine cubique primitive de l'unite."
+            },
+                {
+                question: "j + j^2 =",
+                options: ["1", "-1", "0", "j"],
+                correct: 2,
+                explanation: "Les racines cubiques de 1 verifient 1 + j + j^2 = 0, donc j + j^2 = -1."
+            },
+            {
+                question: "Dans C, toute equation du second degre admet :",
+                options: ["0 ou 1 solution", "1 ou 2 solutions", "Toujours 2 solutions", "Au plus 2 solutions"],
+                correct: 2,
+                explanation: "Dans C, on a toujours 2 solutions (distinctes ou confondues)."
+            },
+            {
+                question: "Si z^2 + pz + q = 0 a pour racines z1 et z2, alors z1*z2 =",
+                options: ["p", "-p", "q", "-q"],
+                correct: 2,
+                explanation: "Pour z^2 + pz + q : z1*z2 = q (relation coefficients-racines)."
+            },
+            {
+                question: "Le polynome z^4 - 1 se factorise en :",
+                options: ["2 facteurs", "3 facteurs", "4 facteurs de degre 1", "Impossible a factoriser"],
+                correct: 2,
+                explanation: "z^4 - 1 = (z-1)(z+1)(z-i)(z+i) : 4 facteurs de degre 1."
+            },
+            {
+                question: "Si Delta < 0 pour une equation a coefficients reels, les solutions sont :",
+                options: ["Reelles", "Complexes conjuguees", "Imaginaires purs", "Egales"],
+                correct: 1,
+                explanation: "Delta < 0 donne deux solutions complexes conjuguees."
+            }
+        ];
+
+        // ===== PYODIDE =====
+        async function initPyodide() {
+            const statusEl = document.getElementById('py-status');
+            try {
+                statusEl.textContent = 'Chargement Python...';
+                pyodide = await loadPyodide();
+                statusEl.textContent = 'Pret';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-violet-900/50 text-violet-300';
+            } catch (error) {
+                statusEl.textContent = 'Erreur';
+                statusEl.className = 'px-3 py-1 rounded-full text-sm bg-red-900/50 text-red-400';
+            }
+        }
+
+        async function runCode(inputId, outputId) {
+            if (!pyodide) {
+                document.getElementById(outputId).textContent = 'Python en cours de chargement...';
+                return;
+            }
+            const code = document.getElementById(inputId).value;
+            const outputEl = document.getElementById(outputId);
+            outputEl.textContent = 'Execution...';
+            try {
+                pyodide.runPython(`import sys; from io import StringIO; sys.stdout = StringIO()`);
+                await pyodide.runPythonAsync(code);
+                const stdout = pyodide.runPython('sys.stdout.getvalue()');
+                outputEl.textContent = stdout || 'Termine.';
+            } catch (error) {
+                outputEl.textContent = 'Erreur:\n' + error.message;
+            }
+        }
+
+        function downloadCode(inputId, filename) {
+            const code = document.getElementById(inputId).value;
+            const blob = new Blob([code], { type: 'text/plain' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        function resetCode(inputId) {
+            if (defaultCodes[inputId]) {
+                document.getElementById(inputId).value = defaultCodes[inputId];
+            }
+        }
+
+        // ===== TABS =====
+        document.querySelectorAll('.tab-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+                document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.getElementById('tab-' + btn.dataset.tab), {
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                    });
+                }
+            });
+        });
+
+        // ===== QCM =====
+        function startQCM() {
+            currentQuestion = 0;
+            score = 0;
+            selectedAnswer = null;
+            answered = false;
+            document.getElementById('qcm-start').classList.add('hidden');
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-controls').classList.remove('hidden');
+            showQuestion();
+        }
+
+        function showQuestion() {
+            if (currentQuestion >= qcmQuestions.length) { showResults(); return; }
+            const q = qcmQuestions[currentQuestion];
+            answered = false;
+            selectedAnswer = null;
+            document.getElementById('qcm-progress').textContent = `${currentQuestion + 1}/${qcmQuestions.length}`;
+            document.getElementById('qcm-bar').style.width = `${((currentQuestion + 1) / qcmQuestions.length) * 100}%`;
+            document.getElementById('qcm-question').innerHTML = `<p class="text-xl font-semibold mb-6">${q.question}</p>`;
+            document.getElementById('qcm-options').innerHTML = q.options.map((opt, idx) => `
+                <button class="qcm-option w-full text-left" onclick="selectAnswer(${idx})">
+                    <span class="font-bold mr-3">${String.fromCharCode(65 + idx)}.</span> ${opt}
+                </button>
+            `).join('');
+            document.getElementById('qcm-validate').disabled = true;
+            document.getElementById('qcm-validate').classList.remove('hidden');
+            document.getElementById('qcm-next').classList.add('hidden');
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            if (typeof renderMathInElement !== 'undefined') {
+                renderMathInElement(document.getElementById('qcm-question'), {
+                    delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}]
+                });
+            }
+            startTimer();
+        }
+
+        function selectAnswer(idx) {
+            if (answered) return;
+            selectedAnswer = idx;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => opt.classList.toggle('selected', i === idx));
+            document.getElementById('qcm-validate').disabled = false;
+        }
+
+        function validateAnswer() {
+            if (answered || selectedAnswer === null) return;
+            answered = true;
+            clearInterval(timer);
+            const q = qcmQuestions[currentQuestion];
+            const isCorrect = selectedAnswer === q.correct;
+            if (isCorrect) score++;
+            document.querySelectorAll('.qcm-option').forEach((opt, i) => {
+                if (i === q.correct) opt.classList.add('correct');
+                else if (i === selectedAnswer && !isCorrect) opt.classList.add('incorrect');
+            });
+            const feedbackEl = document.getElementById('qcm-feedback');
+            feedbackEl.classList.remove('hidden');
+            feedbackEl.className = `mb-6 p-4 rounded-lg ${isCorrect ? 'bg-emerald-900/30 border border-emerald-500' : 'bg-red-900/30 border border-red-500'}`;
+            feedbackEl.innerHTML = `<p class="font-bold ${isCorrect ? 'text-emerald-400' : 'text-red-400'}">${isCorrect ? 'Correct !' : 'Incorrect'}</p><p class="mt-2 text-slate-300">${q.explanation}</p>`;
+            document.getElementById('qcm-validate').classList.add('hidden');
+            document.getElementById('qcm-next').classList.remove('hidden');
+        }
+
+        function nextQuestion() { currentQuestion++; showQuestion(); }
+
+        function startTimer() {
+            timeLeft = 45;
+            updateTimerDisplay();
+            clearInterval(timer);
+            timer = setInterval(() => {
+                timeLeft--;
+                updateTimerDisplay();
+                if (timeLeft <= 0) { clearInterval(timer); if (!answered) validateAnswer(); }
+            }, 1000);
+        }
+
+        function updateTimerDisplay() {
+            document.getElementById('timer-text').textContent = timeLeft;
+            const circle = document.getElementById('timer-circle');
+            circle.style.strokeDashoffset = 283 * (1 - timeLeft / 45);
+            if (timeLeft <= 10) { circle.classList.add('danger'); circle.classList.remove('warning'); }
+            else if (timeLeft <= 20) { circle.classList.add('warning'); circle.classList.remove('danger'); }
+            else { circle.classList.remove('warning', 'danger'); }
+        }
+
+        function showResults() {
+            clearInterval(timer);
+            document.getElementById('qcm-controls').classList.add('hidden');
+            document.getElementById('qcm-question').innerHTML = '';
+            document.getElementById('qcm-options').innerHTML = '';
+            document.getElementById('qcm-feedback').classList.add('hidden');
+            document.getElementById('qcm-results').classList.remove('hidden');
+            const percentage = Math.round((score / qcmQuestions.length) * 100);
+            let comment = '', color = '';
+            if (percentage >= 80) { comment = 'Excellent ! Maitrise parfaite.'; color = 'text-emerald-400'; }
+            else if (percentage >= 60) { comment = 'Bien ! Continuez.'; color = 'text-yellow-400'; }
+            else { comment = 'A revoir.'; color = 'text-red-400'; }
+            document.getElementById('qcm-score').innerHTML = `<span class="${color}">${score}/${qcmQuestions.length}</span> <span class="text-slate-400">(${percentage}%)</span><br><span class="text-lg">${comment}</span>`;
+        }
+
+        function restartQCM() {
+            document.getElementById('qcm-results').classList.add('hidden');
+            document.getElementById('qcm-start').classList.remove('hidden');
+            document.getElementById('qcm-progress').textContent = '1/10';
+            document.getElementById('qcm-bar').style.width = '10%';
+            document.getElementById('timer-text').textContent = '45';
+            document.getElementById('timer-circle').style.strokeDashoffset = 0;
+            document.getElementById('timer-circle').classList.remove('warning', 'danger');
+        }
+
+        // ===== MOBILE MENU =====
+        document.getElementById('mobile-menu-btn').addEventListener('click', () => {
+            document.getElementById('mobile-menu').classList.toggle('hidden');
+        });
+        document.querySelectorAll('#mobile-menu a').forEach(link => {
+            link.addEventListener('click', () => document.getElementById('mobile-menu').classList.add('hidden'));
+        });
+
+        // ===== SCROLL REVEAL =====
+        const revealObserver = new IntersectionObserver((entries) => {
+            entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+        }, { threshold: 0.1 });
+        document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+        // ===== PARTICLES =====
+        function createParticles() {
+            const container = document.getElementById('particles');
+            for (let i = 0; i < 18; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.width = (4 + Math.random() * 5) + 'px';
+                particle.style.height = particle.style.width;
+                particle.style.background = Math.random() > 0.5 ? 'var(--accent-primary)' : 'var(--accent-alt)';
+                particle.style.animationDelay = Math.random() * 42 + 's';
+                particle.style.animationDuration = (36 + Math.random() * 15) + 's';
+                container.appendChild(particle);
+            }
+        }
+
+        // ===== SAVE DEFAULT CODES =====
+        function saveDefaultCodes() {
+            ['code1', 'code2', 'code3', 'code4', 'code5'].forEach(id => { 
+                defaultCodes[id] = document.getElementById(id).value; 
+            });
+        }
+
+        // ===== INIT =====
+        document.addEventListener('DOMContentLoaded', () => {
+            createParticles();
+            initPyodide();
+            saveDefaultCodes();
+            setTimeout(() => {
+                if (typeof renderMathInElement !== 'undefined') {
+                    renderMathInElement(document.body, { 
+                        delimiters: [{left: '$$', right: '$$', display: true}, {left: '$', right: '$', display: false}] 
+                    });
+                }
+            }, 500);
+        });
+    </script>
+</body>
+</html>
